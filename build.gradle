@@ -1,0 +1,33 @@
+plugins {
+    id 'application'
+}
+
+repositories { mavenCentral() }
+
+def os = System.getProperty('os.name').toLowerCase()
+def platform = os.contains('mac') ? 'mac' : os.contains('win') ? 'win' : 'linux'
+if (System.getProperty('os.arch') in ['aarch64', 'arm64'] && platform != 'win') {
+    platform += '-aarch64'
+}
+
+dependencies {
+    for (module in ['base', 'graphics', 'controls']) {
+        implementation("org.openjfx:javafx-${module}:21.0.6:${platform}") { transitive = false }
+    }
+    implementation 'com.google.code.gson:gson:2.11.0'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+
+application {
+    mainClass = 'skycontrol.Main'
+    mainModule = 'skycontrol'
+    applicationDefaultJvmArgs = ['--enable-native-access=javafx.graphics']
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+test { useJUnitPlatform() }
